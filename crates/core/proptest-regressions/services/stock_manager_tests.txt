@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc c332dc14da0d56667771f3977ac654dab4137383948b02e165cf9e24afd76927 # shrinks to beverage_request = CreateBeverageRequest { name: "AAa", tick_cost: 0.01, initial_stock: 0, pfand_cost: None }, stock_changes = [(0, "A0a")]

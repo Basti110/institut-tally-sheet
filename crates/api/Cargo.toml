@@ -1,0 +1,36 @@
+[package]
+name = "bar-tally-api"
+version = "0.1.0"
+edition = "2021"
+description = "Axum web API for the bar tally system"
+
+[dependencies]
+# Core dependencies
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+sqlx = { workspace = true }
+
+# Web framework
+axum = { workspace = true }
+tower = { workspace = true }
+tower-http = { workspace = true, features = ["fs", "trace"] }
+hyper = { workspace = true }
+
+# JWT and session management
+jsonwebtoken = "9.0"
+
+# Static file serving
+mime_guess = "2.0"
+
+# Core business logic
+bar-tally-core = { path = "../core" }
+
+[dev-dependencies]
+proptest = { workspace = true }
+tokio-test = "0.4"
+rust_decimal = { workspace = true }

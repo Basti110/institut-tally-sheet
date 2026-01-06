@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 1e026acfc4c16ec7179f5faa1d637b7d225a992425a781dc518754a390b2947f # shrinks to first_user_request = CreateUserRequest { name: "0", email: "A@A.aa", fantasy_name: "0", password: "a*0a^AA!", nfc_identifiers: [] }, additional_user_requests = [CreateUserRequest { name: "A", email: "a@A.aa", fantasy_name: "0", password: "*a@AAAa!", nfc_identifiers: [] }]

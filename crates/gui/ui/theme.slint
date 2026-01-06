@@ -1,0 +1,110 @@
+// Theme Configuration for Bar Tally System with accessibility support
+// Provides theme switching and customization capabilities with WCAG compliance
+
+import { Colors, Typography, Spacing, BorderRadius, Accessibility } from "design-system.slint";
+
+// Theme Manager - allows switching between different themes with accessibility support
+export global ThemeManager {
+    // Current theme selection
+    in-out property <string> current-theme: "default";
+    
+    // Theme variants
+    out property <bool> is-dark-theme: root.current-theme == "dark";
+    out property <bool> is-high-contrast: root.current-theme == "high-contrast";
+    
+    // Dynamic color properties based on theme with WCAG compliance
+    out property <color> dynamic-background: root.is-high-contrast ? Colors.high-contrast-bg : (
+        root.is-dark-theme ? #1a202c : Colors.background-white
+    );
+    out property <color> dynamic-text: root.is-high-contrast ? Colors.high-contrast-text : (
+        root.is-dark-theme ? #f7fafc : Colors.text-primary
+    );
+    out property <color> dynamic-card-background: root.is-high-contrast ? Colors.high-contrast-bg : (
+        root.is-dark-theme ? #2d3748 : Colors.background-card
+    );
+    
+    // Accessibility settings synchronized with global accessibility state
+    in-out property <bool> reduce-motion: Accessibility.reduce-motion;
+    in-out property <float> font-scale: Accessibility.font-scale;
+    in-out property <bool> high-contrast-mode: Accessibility.high-contrast-mode;
+    in-out property <bool> show-focus-indicators: Accessibility.show-focus-indicators;
+    
+    // Functions for theme switching with accessibility considerations
+    callback switch-to-dark();
+    callback switch-to-light();
+    callback switch-to-high-contrast();
+    callback toggle-reduce-motion();
+    callback increase-font-size();
+    callback decrease-font-size();
+    callback toggle-high-contrast();
+    callback toggle-focus-indicators();
+    
+    // Accessibility preference callbacks
+    callback apply-system-preferences(); // Apply system accessibility preferences
+    callback reset-accessibility-settings(); // Reset to defaults
+}
+
+// Responsive breakpoints for different screen sizes with enhanced functionality
+export global Responsive {
+    // Screen size detection
+    in property <length> screen-width: 1000px;
+    in property <length> screen-height: 700px;
+    
+    // Breakpoint calculations
+    out property <bool> is-mobile: root.screen-width < 768px;
+    out property <bool> is-tablet: root.screen-width >= 768px && root.screen-width < 1024px;
+    out property <bool> is-desktop: root.screen-width >= 1024px;
+    out property <bool> is-large-desktop: root.screen-width >= 1440px;
+    
+    // Dynamic spacing based on screen size
+    out property <length> responsive-padding: root.is-mobile ? Spacing.md : (
+        root.is-tablet ? Spacing.lg : Spacing.xl
+    );
+    out property <length> responsive-gap: root.is-mobile ? Spacing.sm : (
+        root.is-tablet ? Spacing.md : Spacing.lg
+    );
+    
+    // Dynamic grid columns based on screen size
+    out property <int> grid-columns: root.is-mobile ? 1 : (
+        root.is-tablet ? 2 : (
+            root.is-large-desktop ? 4 : 3
+        )
+    );
+    
+    // Dynamic font scaling for different screen sizes
+    out property <float> font-scale: root.is-mobile ? 0.9 : (
+        root.is-large-desktop ? 1.1 : 1.0
+    );
+    
+    // Touch-friendly sizing adjustments
+    out property <length> touch-adjustment: root.is-mobile ? 8px : 0px;
+    
+    // Dynamic card sizing
+    out property <length> card-min-width: root.is-mobile ? 280px : (
+        root.is-tablet ? 320px : 360px
+    );
+}
+
+// Animation preferences with enhanced accessibility support and micro-interaction compliance
+export global AnimationPrefs {
+    // Animation settings based on user preferences and accessibility needs
+    out property <duration> transition-duration: Accessibility.reduce-motion ? 0ms : Animations.fast;
+    out property <duration> hover-duration: Accessibility.reduce-motion ? 0ms : Animations.micro;
+    out property <duration> loading-duration: Accessibility.reduce-motion ? 0ms : Animations.loading;
+    out property <duration> focus-duration: Accessibility.reduce-motion ? 0ms : Animations.micro;
+    
+    // Easing functions for different animation types (respects accessibility)
+    out property <easing> standard-easing: ease-out;
+    out property <easing> bounce-easing: Accessibility.reduce-motion ? linear : ease-in-out;
+    out property <easing> spring-easing: Accessibility.reduce-motion ? linear : cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    
+    // Scale factors for micro-interactions (respects reduced motion)
+    out property <float> hover-scale: Accessibility.reduce-motion ? 1.0 : 1.05;
+    out property <float> press-scale: Accessibility.reduce-motion ? 1.0 : 0.95;
+    out property <float> focus-scale: Accessibility.reduce-motion ? 1.0 : 1.02;
+    
+    // Visual feedback settings
+    out property <bool> enable-hover-effects: !Accessibility.reduce-motion;
+    out property <bool> enable-focus-animations: !Accessibility.reduce-motion;
+    out property <bool> enable-loading-animations: !Accessibility.reduce-motion;
+}

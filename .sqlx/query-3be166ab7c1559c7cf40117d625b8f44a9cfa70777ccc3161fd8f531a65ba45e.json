@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "\n            SELECT beverage_id as \"beverage_id: Uuid\",\n                   COALESCE(SUM(\n                       CASE \n                           WHEN pfand_type = 'Deposit' THEN quantity\n                           WHEN pfand_type = 'Return' THEN -quantity\n                           ELSE 0\n                       END\n                   ), 0) as balance\n            FROM pfand_tracking \n            WHERE user_id = ?\n            GROUP BY beverage_id\n            HAVING balance > 0\n            ",
+  "describe": {
+    "columns": [
+      {
+        "name": "beverage_id: Uuid",
+        "ordinal": 0,
+        "type_info": "Text"
+      },
+      {
+        "name": "balance",
+        "ordinal": 1,
+        "type_info": "Int"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "3be166ab7c1559c7cf40117d625b8f44a9cfa70777ccc3161fd8f531a65ba45e"
+}

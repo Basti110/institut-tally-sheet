@@ -1,0 +1,36 @@
+# Bar Tally System Configuration
+
+[database]
+url = "sqlite:bar_tally.db"
+
+[server]
+port = 3000
+host = "0.0.0.0"
+
+[gui]
+# GUI-specific settings will be added in task 13
+
+[nfc]
+# NFC reader settings will be added in task 5
+# device_path = "/dev/ttyUSB0"
+
+[email]
+# Email service settings will be added in task 5
+# smtp_server = "smtp.example.com"
+# smtp_port = 587
+# username = "noreply@bar.example.com"
+
+[paypal]
+# PayPal API settings will be added in task 10
+# client_id = "your_paypal_client_id"
+# client_secret = "your_paypal_client_secret"
+# sandbox = true
+
+[system]
+# System-wide settings
+session_timeout_minutes = 30
+email_confirmation_timeout_minutes = 10
+transaction_reversal_timeout_minutes = 15
+
+[logging]
+level = "info"

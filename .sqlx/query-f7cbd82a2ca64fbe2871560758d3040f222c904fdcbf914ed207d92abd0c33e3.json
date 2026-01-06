@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE users SET tick_balance = tick_balance - ?, updated_at = ? WHERE id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "f7cbd82a2ca64fbe2871560758d3040f222c904fdcbf914ed207d92abd0c33e3"
+}

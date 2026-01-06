@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Bar Tally System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/main.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .login-container {
+            background-color: var(--color-bg-card);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            padding: var(--spacing-12);
+            width: 100%;
+            max-width: 480px;
+            margin: var(--spacing-4);
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: var(--spacing-10);
+        }
+        
+        .login-logo {
+            font-size: 4rem;
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .nfc-section {
+            background: linear-gradient(135deg, var(--color-gray-50) 0%, var(--color-gray-100) 100%);
+            border: 2px dashed var(--color-gray-300);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-8);
+            text-align: center;
+            margin-bottom: var(--spacing-8);
+            transition: all var(--transition-normal);
+        }
+        
+        .nfc-section:hover {
+            border-color: var(--color-primary);
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            color: var(--color-text-inverse);
+        }
+        
+        .nfc-icon {
+            font-size: 3rem;
+            margin-bottom: var(--spacing-4);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: var(--spacing-8) 0;
+            color: var(--color-text-muted);
+        }
+        
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background-color: var(--color-gray-300);
+        }
+        
+        .divider span {
+            padding: 0 var(--spacing-4);
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-medium);
+        }
+        
+        .auth-tabs {
+            display: flex;
+            background-color: var(--color-gray-100);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-1);
+            margin-bottom: var(--spacing-6);
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: var(--spacing-3) var(--spacing-4);
+            text-align: center;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-weight: var(--font-weight-medium);
+            font-size: var(--font-size-sm);
+        }
+        
+        .auth-tab.active {
+            background-color: var(--color-bg-card);
+            color: var(--color-primary);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .auth-tab:not(.active):hover {
+            background-color: var(--color-gray-200);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .email-status {
+            background-color: var(--color-info);
+            color: var(--color-text-inverse);
+            padding: var(--spacing-4);
+            border-radius: var(--radius-md);
+            text-align: center;
+            margin-bottom: var(--spacing-6);
+        }
+        
+        .email-status.pending {
+            background-color: var(--color-warning);
+        }
+        
+        .email-status.success {
+            background-color: var(--color-success);
+        }
+        
+        .login-footer {
+            text-align: center;
+            margin-top: var(--spacing-8);
+            padding-top: var(--spacing-6);
+            border-top: 1px solid var(--color-gray-200);
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin: var(--spacing-6) 0;
+        }
+        
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--spacing-3);
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+        
+        .feature-list li::before {
+            content: '✓';
+            color: var(--color-success);
+            font-weight: var(--font-weight-bold);
+            margin-right: var(--spacing-3);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Header -->
+        <div class="login-header">
+            <div class="login-logo">🍺</div>
+            <h1 class="mb-2">Welcome Back</h1>
+            <p class="text-muted mb-0">Sign in to your Bar Tally account</p>
+        </div>
+
+        <!-- NFC Authentication Section -->
+        <div class="nfc-section" id="nfcSection">
+            <div class="nfc-icon">💳</div>
+            <h3 class="mb-2">NFC Authentication</h3>
+            <p class="text-sm mb-0">Place your NFC card or phone here</p>
+        </div>
+
+        <!-- Divider -->
+        <div class="divider">
+            <span>or sign in with</span>
+        </div>
+
+        <!-- Authentication Tabs -->
+        <div class="auth-tabs">
+            <div class="auth-tab active" data-tab="password">🔑 Password</div>
+            <div class="auth-tab" data-tab="email">📧 Email Link</div>
+        </div>
+
+        <!-- Password Tab -->
+        <div class="tab-content active" id="passwordTab">
+            <form id="passwordForm">
+                <div class="form-group">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" id="username" name="username" class="form-input" placeholder="Enter your username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" name="password" class="form-input" placeholder="Enter your password" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    Sign In
+                </button>
+            </form>
+        </div>
+
+        <!-- Email Tab -->
+        <div class="tab-content" id="emailTab">
+            <form id="emailForm">
+                <div class="form-group">
+                    <label for="emailUsername" class="form-label">Username</label>
+                    <input type="text" id="emailUsername" name="username" class="form-input" placeholder="Enter your username" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    Send Email Link
+                </button>
+            </form>
+            
+            <!-- Email Status (hidden by default) -->
+            <div class="email-status" id="emailStatus" style="display: none;">
+                <div id="emailStatusText">Email sent! Check your inbox.</div>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <ul class="feature-list">
+            <li>Secure NFC authentication</li>
+            <li>Email confirmation backup</li>
+            <li>Real-time balance tracking</li>
+            <li>Transaction history</li>
+        </ul>
+
+        <!-- Footer -->
+        <div class="login-footer">
+            <p class="text-sm text-muted mb-4">
+                Don't have an account? Contact your administrator.
+            </p>
+            <p class="text-xs text-muted mb-0">
+                &copy; 2024 Bar Tally System. All rights reserved.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab switching functionality
+            const tabs = document.querySelectorAll('.auth-tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const targetTab = this.dataset.tab;
+                    
+                    // Remove active class from all tabs and contents
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(tc => tc.classList.remove('active'));
+                    
+                    // Add active class to clicked tab and corresponding content
+                    this.classList.add('active');
+                    document.getElementById(targetTab + 'Tab').classList.add('active');
+                });
+            });
+            
+            // NFC Section interaction
+            const nfcSection = document.getElementById('nfcSection');
+            nfcSection.addEventListener('click', function() {
+                // Simulate NFC scanning
+                this.style.borderColor = 'var(--color-primary)';
+                this.style.background = 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%)';
+                this.style.color = 'var(--color-text-inverse)';
+                
+                const icon = this.querySelector('.nfc-icon');
+                icon.style.animation = 'pulse 0.5s infinite';
+                
+                setTimeout(() => {
+                    // Simulate successful authentication
+                    alert('NFC authentication successful! Redirecting...');
+                    // In a real app, this would redirect to the main page
+                    window.location.href = '/';
+                }, 2000);
+            });
+            
+            // Password form submission
+            document.getElementById('passwordForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                const submitBtn = this.querySelector('button[type="submit"]');
+                
+                // Basic validation
+                if (!username || !password) {
+                    alert('Please fill in all fields');
+                    return;
+                }
+                
+                // Show loading state
+                submitBtn.textContent = 'Signing In...';
+                submitBtn.disabled = true;
+                
+                // Simulate API call
+                setTimeout(() => {
+                    // In a real app, this would make an API call to /api/auth/login
+                    if (username === 'demo' && password === 'demo') {
+                        alert('Login successful! Redirecting...');
+                        window.location.href = '/';
+                    } else {
+                        alert('Invalid credentials. Try username: demo, password: demo');
+                        submitBtn.textContent = 'Sign In';
+                        submitBtn.disabled = false;
+                    }
+                }, 1500);
+            });
+            
+            // Email form submission
+            document.getElementById('emailForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('emailUsername').value;
+                const submitBtn = this.querySelector('button[type="submit"]');
+                const emailStatus = document.getElementById('emailStatus');
+                const emailStatusText = document.getElementById('emailStatusText');
+                
+                if (!username) {
+                    alert('Please enter your username');
+                    return;
+                }
+                
+                // Show loading state
+                submitBtn.textContent = 'Sending...';
+                submitBtn.disabled = true;
+                
+                // Simulate API call
+                setTimeout(() => {
+                    // Show email status
+                    emailStatus.style.display = 'block';
+                    emailStatus.className = 'email-status pending';
+                    emailStatusText.textContent = 'Email sent! Check your inbox and click the confirmation link.';
+                    
+                    submitBtn.textContent = 'Resend Email';
+                    submitBtn.disabled = false;
+                    
+                    // Simulate email confirmation after some time
+                    setTimeout(() => {
+                        emailStatus.className = 'email-status success';
+                        emailStatusText.textContent = 'Email confirmed! Redirecting...';
+                        
+                        setTimeout(() => {
+                            window.location.href = '/';
+                        }, 2000);
+                    }, 5000);
+                }, 1500);
+            });
+        });
+    </script>
+</body>
+</html>

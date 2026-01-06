@@ -1,0 +1,37 @@
+[package]
+name = "bar-tally-core"
+version = "0.1.0"
+edition = "2021"
+description = "Core business logic for the bar tally system"
+
+[dependencies]
+# Core dependencies
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+rust_decimal = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+
+# Database
+sqlx = { workspace = true }
+
+# Logging
+tracing = { workspace = true }
+
+# Configuration
+config = { workspace = true }
+
+# Validation
+validator = { version = "0.16", features = ["derive"] }
+regex = "1.0"
+
+# Authentication and security
+bcrypt = "0.15"
+rand = "0.8"
+
+[dev-dependencies]
+proptest = { workspace = true }
+tokio-test = "0.4"

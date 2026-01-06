@@ -1,0 +1,20 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT pfand_cost FROM beverages WHERE id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "pfand_cost",
+        "ordinal": 0,
+        "type_info": "Float"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "1ae885540dc275d8559c2207bcacf24568f513314c50f35ff9e63042c615239b"
+}

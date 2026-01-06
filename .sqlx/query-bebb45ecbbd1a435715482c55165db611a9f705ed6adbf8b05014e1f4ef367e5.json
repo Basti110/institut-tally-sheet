@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "\n            INSERT INTO interest_applications (\n                id, user_id, balance_before, balance_after, interest_amount,\n                interest_rate, calculation_period_start, calculation_period_end,\n                transaction_id, created_at\n            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 10
+    },
+    "nullable": []
+  },
+  "hash": "bebb45ecbbd1a435715482c55165db611a9f705ed6adbf8b05014e1f4ef367e5"
+}

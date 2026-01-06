@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "\n            INSERT INTO pfand_tracking (\n                id, user_id, beverage_id, pfand_amount, quantity, total_pfand,\n                pfand_type, transaction_id, created_at\n            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 9
+    },
+    "nullable": []
+  },
+  "hash": "36d24021a94b2f44e526bcf503a102808434290daa2aae9fe0b5a14930178569"
+}

@@ -1,0 +1,20 @@
+{
+  "db_name": "SQLite",
+  "query": "\n            SELECT COALESCE(SUM(\n                CASE \n                    WHEN pfand_type = 'Deposit' THEN quantity\n                    WHEN pfand_type = 'Return' THEN -quantity\n                    ELSE 0\n                END\n            ), 0) as total\n            FROM pfand_tracking \n            WHERE user_id = ? AND beverage_id = ?\n            ",
+  "describe": {
+    "columns": [
+      {
+        "name": "total",
+        "ordinal": 0,
+        "type_info": "Int"
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "94e03e7790c934f0434ac274fa36e9ba2977c004bd83825a1c96dae12a242c8d"
+}

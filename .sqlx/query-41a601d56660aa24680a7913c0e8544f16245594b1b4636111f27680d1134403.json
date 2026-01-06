@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "\n            UPDATE interest_config \n            SET rate = ?, updated_at = ?\n            WHERE name = ? AND is_active = TRUE\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "41a601d56660aa24680a7913c0e8544f16245594b1b4636111f27680d1134403"
+}

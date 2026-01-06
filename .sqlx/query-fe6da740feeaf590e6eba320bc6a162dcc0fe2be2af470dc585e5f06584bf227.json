@@ -1,0 +1,74 @@
+{
+  "db_name": "SQLite",
+  "query": "\n            SELECT id, user_id, balance_before, balance_after, interest_amount,\n                   interest_rate, calculation_period_start, calculation_period_end,\n                   transaction_id, created_at\n            FROM interest_applications \n            WHERE user_id = ?\n            ORDER BY created_at DESC\n            LIMIT ?\n            ",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text"
+      },
+      {
+        "name": "user_id",
+        "ordinal": 1,
+        "type_info": "Text"
+      },
+      {
+        "name": "balance_before",
+        "ordinal": 2,
+        "type_info": "Float"
+      },
+      {
+        "name": "balance_after",
+        "ordinal": 3,
+        "type_info": "Float"
+      },
+      {
+        "name": "interest_amount",
+        "ordinal": 4,
+        "type_info": "Float"
+      },
+      {
+        "name": "interest_rate",
+        "ordinal": 5,
+        "type_info": "Float"
+      },
+      {
+        "name": "calculation_period_start",
+        "ordinal": 6,
+        "type_info": "Text"
+      },
+      {
+        "name": "calculation_period_end",
+        "ordinal": 7,
+        "type_info": "Text"
+      },
+      {
+        "name": "transaction_id",
+        "ordinal": 8,
+        "type_info": "Text"
+      },
+      {
+        "name": "created_at",
+        "ordinal": 9,
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "fe6da740feeaf590e6eba320bc6a162dcc0fe2be2af470dc585e5f06584bf227"
+}

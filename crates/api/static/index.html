@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bar Tally System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/main.css">
+    <style>
+        /* Page-specific styles */
+        .hero-section {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            color: var(--color-text-inverse);
+            padding: var(--spacing-20) 0;
+            text-align: center;
+        }
+        
+        .beverage-card {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .beverage-card .card-body {
+            text-align: center;
+        }
+        
+        .beverage-icon {
+            font-size: 3rem;
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .price-tag {
+            background-color: var(--color-secondary);
+            color: var(--color-text-inverse);
+            padding: var(--spacing-1) var(--spacing-3);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-semibold);
+            display: inline-block;
+            margin-bottom: var(--spacing-2);
+        }
+        
+        .stock-indicator {
+            position: absolute;
+            top: var(--spacing-3);
+            right: var(--spacing-3);
+            background-color: var(--color-success);
+            color: var(--color-text-inverse);
+            padding: var(--spacing-1) var(--spacing-2);
+            border-radius: var(--radius-sm);
+            font-size: var(--font-size-xs);
+            font-weight: var(--font-weight-medium);
+        }
+        
+        .stock-indicator.low {
+            background-color: var(--color-warning);
+        }
+        
+        .stock-indicator.out {
+            background-color: var(--color-error);
+        }
+        
+        .user-balance {
+            background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-secondary-light) 100%);
+            color: var(--color-text-inverse);
+            padding: var(--spacing-6);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            margin-bottom: var(--spacing-8);
+        }
+        
+        .balance-amount {
+            font-size: var(--font-size-3xl);
+            font-weight: var(--font-weight-bold);
+            margin-bottom: var(--spacing-2);
+        }
+        
+        .payment-methods {
+            background-color: var(--color-bg-card);
+            padding: var(--spacing-8);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .method-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-4);
+            margin-top: var(--spacing-6);
+        }
+        
+        .method-card {
+            background: linear-gradient(135deg, var(--color-gray-50) 0%, var(--color-gray-100) 100%);
+            border: 2px solid var(--color-gray-200);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-6);
+            text-align: center;
+            transition: all var(--transition-normal);
+            cursor: pointer;
+        }
+        
+        .method-card:hover {
+            border-color: var(--color-primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .method-icon {
+            font-size: 2rem;
+            margin-bottom: var(--spacing-3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="flex items-center justify-between">
+                <a href="/" class="navbar-brand">🍺 Bar Tally System</a>
+                <ul class="navbar-nav">
+                    <li><a href="/" class="active">Home</a></li>
+                    <li><a href="/profile">Profile</a></li>
+                    <li><a href="/history">History</a></li>
+                    <li><a href="/admin">Admin</a></li>
+                    <li><a href="/logout">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <h1 class="mb-4">Welcome to Bar Tally System</h1>
+            <p class="text-xl mb-0">Modern, efficient beverage management for your establishment</p>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="container" style="padding-top: var(--spacing-12); padding-bottom: var(--spacing-12);">
+        <!-- User Balance Card -->
+        <div class="user-balance">
+            <div class="balance-amount">12.5 🍺</div>
+            <p class="mb-0">Current Balance</p>
+        </div>
+
+        <!-- Beverages Section -->
+        <section class="mb-12">
+            <h2 class="text-center mb-8">Available Beverages</h2>
+            <div class="grid grid-cols-3">
+                <!-- Beer Card -->
+                <div class="card beverage-card">
+                    <div class="stock-indicator">24 left</div>
+                    <div class="card-body">
+                        <div class="beverage-icon">🍺</div>
+                        <h3 class="mb-2">Premium Beer</h3>
+                        <div class="price-tag">2.0 🍺</div>
+                        <p class="text-muted mb-4">Crisp and refreshing</p>
+                        <button class="btn btn-primary">Purchase</button>
+                    </div>
+                </div>
+
+                <!-- Water Card -->
+                <div class="card beverage-card">
+                    <div class="stock-indicator">50 left</div>
+                    <div class="card-body">
+                        <div class="beverage-icon">💧</div>
+                        <h3 class="mb-2">Sparkling Water</h3>
+                        <div class="price-tag">0.5 🍺</div>
+                        <p class="text-muted mb-4">Pure and refreshing</p>
+                        <button class="btn btn-primary">Purchase</button>
+                    </div>
+                </div>
+
+                <!-- Cola Card -->
+                <div class="card beverage-card">
+                    <div class="stock-indicator low">5 left</div>
+                    <div class="card-body">
+                        <div class="beverage-icon">🥤</div>
+                        <h3 class="mb-2">Cola</h3>
+                        <div class="price-tag">1.5 🍺</div>
+                        <p class="text-muted mb-4">Classic cola taste</p>
+                        <button class="btn btn-primary">Purchase</button>
+                    </div>
+                </div>
+
+                <!-- Coffee Card -->
+                <div class="card beverage-card">
+                    <div class="stock-indicator">30 left</div>
+                    <div class="card-body">
+                        <div class="beverage-icon">☕</div>
+                        <h3 class="mb-2">Coffee</h3>
+                        <div class="price-tag">1.0 🍺</div>
+                        <p class="text-muted mb-4">Fresh brewed coffee</p>
+                        <button class="btn btn-primary">Purchase</button>
+                    </div>
+                </div>
+
+                <!-- Wine Card -->
+                <div class="card beverage-card">
+                    <div class="stock-indicator">12 left</div>
+                    <div class="card-body">
+                        <div class="beverage-icon">🍷</div>
+                        <h3 class="mb-2">House Wine</h3>
+                        <div class="price-tag">3.0 🍺</div>
+                        <p class="text-muted mb-4">Premium selection</p>
+                        <button class="btn btn-primary">Purchase</button>
+                    </div>
+                </div>
+
+                <!-- Juice Card -->
+                <div class="card beverage-card">
+                    <div class="stock-indicator out">Out of stock</div>
+                    <div class="card-body">
+                        <div class="beverage-icon">🧃</div>
+                        <h3 class="mb-2">Orange Juice</h3>
+                        <div class="price-tag">1.2 🍺</div>
+                        <p class="text-muted mb-4">Fresh squeezed</p>
+                        <button class="btn btn-primary" disabled>Out of Stock</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Payment Methods Section -->
+        <section class="payment-methods">
+            <h2 class="text-center mb-2">Payment Methods</h2>
+            <p class="text-center text-muted mb-6">Choose your preferred payment method</p>
+            
+            <div class="method-grid">
+                <div class="method-card">
+                    <div class="method-icon">💳</div>
+                    <h4 class="mb-2">NFC Payment</h4>
+                    <p class="text-sm text-muted mb-4">Tap your card or phone</p>
+                    <button class="btn btn-secondary btn-sm">Use NFC</button>
+                </div>
+                
+                <div class="method-card">
+                    <div class="method-icon">💰</div>
+                    <h4 class="mb-2">Cash Payment</h4>
+                    <p class="text-sm text-muted mb-4">Pay with cash</p>
+                    <button class="btn btn-secondary btn-sm">Pay Cash</button>
+                </div>
+                
+                <div class="method-card">
+                    <div class="method-icon">🌐</div>
+                    <h4 class="mb-2">PayPal</h4>
+                    <p class="text-sm text-muted mb-4">Secure online payment</p>
+                    <button class="btn btn-secondary btn-sm">Pay with PayPal</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Prepaid Cards Section -->
+        <section class="mt-12">
+            <h2 class="text-center mb-8">Prepaid Cards</h2>
+            <div class="grid grid-cols-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <div class="text-2xl mb-4">🎫</div>
+                        <h3 class="mb-2">10€ Card</h3>
+                        <p class="text-muted mb-4">Get 11 🍺 for 10€</p>
+                        <div class="text-success font-semibold mb-4">+1 🍺 Bonus!</div>
+                        <button class="btn btn-success">Purchase</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body text-center">
+                        <div class="text-2xl mb-4">🎫</div>
+                        <h3 class="mb-2">20€ Card</h3>
+                        <p class="text-muted mb-4">Get 22 🍺 for 20€</p>
+                        <div class="text-success font-semibold mb-4">+2 🍺 Bonus!</div>
+                        <button class="btn btn-success">Purchase</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body text-center">
+                        <div class="text-2xl mb-4">🎫</div>
+                        <h3 class="mb-2">50€ Card</h3>
+                        <p class="text-muted mb-4">Get 55 🍺 for 50€</p>
+                        <div class="text-success font-semibold mb-4">+5 🍺 Bonus!</div>
+                        <button class="btn btn-success">Purchase</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recent Transactions -->
+        <section class="mt-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">Recent Transactions</h3>
+                </div>
+                <div class="card-body">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-secondary rounded">
+                            <div class="flex items-center gap-3">
+                                <span class="text-lg">🍺</span>
+                                <div>
+                                    <div class="font-medium">Premium Beer</div>
+                                    <div class="text-sm text-muted">2 minutes ago</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-semibold text-error">-2.0 🍺</div>
+                                <button class="btn btn-sm btn-secondary mt-1">Revert</button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-4 bg-secondary rounded">
+                            <div class="flex items-center gap-3">
+                                <span class="text-lg">💰</span>
+                                <div>
+                                    <div class="font-medium">PayPal Payment</div>
+                                    <div class="text-sm text-muted">1 hour ago</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-semibold text-success">+10.0 🍺</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-4 bg-secondary rounded">
+                            <div class="flex items-center gap-3">
+                                <span class="text-lg">☕</span>
+                                <div>
+                                    <div class="font-medium">Coffee</div>
+                                    <div class="text-sm text-muted">3 hours ago</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-semibold text-error">-1.0 🍺</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="/history" class="btn btn-secondary">View All Transactions</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-center p-8" style="color: var(--color-text-inverse);">
+        <div class="container">
+            <p class="mb-0">&copy; 2024 Bar Tally System. Modern beverage management made simple.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Simple JavaScript for interactivity
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click handlers for beverage cards
+            const beverageCards = document.querySelectorAll('.beverage-card');
+            beverageCards.forEach(card => {
+                const button = card.querySelector('.btn');
+                if (button && !button.disabled) {
+                    button.addEventListener('click', function() {
+                        const beverageName = card.querySelector('h3').textContent;
+                        const price = card.querySelector('.price-tag').textContent;
+                        
+                        // Simple confirmation
+                        if (confirm(`Purchase ${beverageName} for ${price}?`)) {
+                            // Add loading state
+                            button.textContent = 'Processing...';
+                            button.disabled = true;
+                            
+                            // Simulate API call
+                            setTimeout(() => {
+                                alert(`${beverageName} purchased successfully!`);
+                                button.textContent = 'Purchase';
+                                button.disabled = false;
+                            }, 1500);
+                        }
+                    });
+                }
+            });
+            
+            // Add click handlers for payment method cards
+            const methodCards = document.querySelectorAll('.method-card');
+            methodCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const method = card.querySelector('h4').textContent;
+                    alert(`${method} selected. This would open the payment interface.`);
+                });
+            });
+            
+            // Add click handlers for prepaid cards
+            const prepaidButtons = document.querySelectorAll('section:last-of-type .btn-success');
+            prepaidButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const card = button.closest('.card');
+                    const cardType = card.querySelector('h3').textContent;
+                    
+                    if (confirm(`Purchase ${cardType}?`)) {
+                        button.textContent = 'Processing...';
+                        button.disabled = true;
+                        
+                        setTimeout(() => {
+                            alert(`${cardType} purchased successfully!`);
+                            button.textContent = 'Purchase';
+                            button.disabled = false;
+                        }, 1500);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc eee97eecc43e37e43007eb9f9bbe16f8215ad80ff875eed51c56d53da7d371f1 # shrinks to name = " e ", email = "squaibvk@qkbjtsf.mf", fantasy_name = "4BsSqWW6QL1pjHKkM7t7", balance_adjustment = 1.8252306175893678
+cc 9297066e92bad740da929e666ff14b6c3dd8d0d132f9c6fa1c01987e188a0070 # shrinks to name = "  Pjrz P  NC ZN Ucd LuBjbR", email = "pshszxhloh@mzfqycx.itm", fantasy_name = "7CcDb0", balance_adjustment = 1.9906846706387473

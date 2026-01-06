@@ -1,0 +1,1607 @@
+// Modern UI Components for Bar Tally System
+// Implements reusable components with consistent styling and WCAG AA accessibility compliance
+
+import { Colors, Typography, Spacing, BorderRadius, Shadows, Animations, TouchTargets, Accessibility, Responsive } from "design-system.slint";
+import { LineEdit } from "std-widgets.slint";
+
+// Modern Button Component with enhanced accessibility and visual feedback
+export component ModernButton inherits Rectangle {
+    // Properties
+    in property <string> text: "";
+    in property <bool> primary: true;
+    in property <bool> enabled: true;
+    in property <string> icon: ""; // Optional icon (emoji or Unicode)
+    in property <string> variant: "default"; // "default", "success", "warning", "danger"
+    
+    // Custom accessibility properties (not overriding built-in ones)
+    in property <string> aria-label: root.text;
+    in property <string> aria-description: "";
+    
+    // Callbacks
+    callback clicked();
+    
+    // State management
+    property <bool> pressed: touch-area.pressed;
+    property <bool> hovered: touch-area.has-hover;
+    property <bool> button-focused: false; // Custom focus tracking
+    
+    // Dynamic color calculation based on variant with WCAG AA compliance
+    property <color> variant-color: root.variant == "success" ? Colors.success-green : (
+        root.variant == "warning" ? Colors.warning-orange : (
+            root.variant == "danger" ? Colors.error-red : Colors.primary-navy
+        )
+    );
+    
+    property <color> variant-hover-color: root.variant == "success" ? #2f855a : (
+        root.variant == "warning" ? #c05621 : (
+            root.variant == "danger" ? #c53030 : Colors.hover-navy
+        )
+    );
+    
+    // Enhanced styling with accessibility compliance
+    min-width: 120px;
+    min-height: TouchTargets.comfortable;
+    border-radius: BorderRadius.medium;
+    
+    // Enhanced background color with better state feedback and high contrast support
+    background: root.enabled ? (
+        Accessibility.high-contrast-mode ? (
+            root.primary ? Colors.high-contrast-text : Colors.high-contrast-bg
+        ) : (
+            root.primary ? (
+                root.pressed ? variant-hover-color : (
+                    root.hovered ? variant-hover-color : variant-color
+                )
+            ) : (
+                root.pressed ? Colors.border-medium : (
+                    root.hovered ? Colors.background-light-gray : Colors.background-white
+                )
+            )
+        )
+    ) : Colors.border-light;
+    
+    // Enhanced border for secondary buttons and focus indication
+    border-width: root.primary ? (root.button-focused ? TouchTargets.focus-ring-width : 0px) : 2px;
+    border-color: root.button-focused ? Colors.focus-ring : (
+        root.enabled ? variant-color : Colors.border-light
+    );
+    
+    // Enhanced drop shadow with better elevation feedback
+    drop-shadow-blur: root.enabled ? (
+        root.pressed ? 1px : (
+            root.hovered ? 8px : 4px
+        )
+    ) : 2px;
+    drop-shadow-color: root.enabled ? (
+        root.hovered ? Shadows.shadow-medium : Shadows.shadow-light
+    ) : Shadows.shadow-light;
+    drop-shadow-offset-y: root.pressed ? 1px : (root.hovered ? 3px : 2px);
+    
+    // Focus ring for keyboard navigation (WCAG compliance)
+    if root.button-focused && Accessibility.show-focus-indicators : Rectangle {
+        x: -TouchTargets.focus-ring-offset;
+        y: -TouchTargets.focus-ring-offset;
+        width: parent.width + 2 * TouchTargets.focus-ring-offset;
+        height: parent.height + 2 * TouchTargets.focus-ring-offset;
+        border-radius: parent.border-radius + TouchTargets.focus-ring-offset;
+        border-width: TouchTargets.focus-ring-width;
+        border-color: Colors.focus-ring;
+        background: transparent;
+        
+        // Focus ring animation (respects reduced motion preference)
+        animate border-color {
+            duration: Accessibility.reduce-motion ? 0ms : Animations.micro;
+            easing: ease-out;
+        }
+    }
+    
+    // Smooth animations for all interactive states (respects reduced motion)
+    animate background, drop-shadow-blur, drop-shadow-offset-y, border-color {
+        duration: Accessibility.reduce-motion ? 0ms : Animations.fast;
+        easing: ease-out;
+    }
+    
+    // Scale effect for pressed state (subtle visual feedback)
+    property <float> scale-factor: root.pressed ? 0.98 : 1.0;
+    animate scale-factor {
+        duration: Accessibility.reduce-motion ? 0ms : 100ms;
+        easing: ease-out;
+    }
+    
+    // Button content with icon support and proper contrast
+    HorizontalLayout {
+        spacing: root.icon != "" ? Spacing.sm : 0px;
+        alignment: center;
+        
+        // Optional icon
+        if root.icon != "" : Text {
+            text: root.icon;
+            font-size: Typography.body-medium * Accessibility.font-scale;
+            color: root.enabled ? (
+                Accessibility.high-contrast-mode ? (
+                    root.primary ? Colors.high-contrast-bg : Colors.high-contrast-text
+                ) : (
+                    root.primary ? Colors.background-white : variant-color
+                )
+            ) : Colors.text-secondary;
+            vertical-alignment: center;
+        }
+        
+        // Button text with enhanced contrast and font scaling
+        Text {
+            text: root.text;
+            font-size: Typography.body-medium * Accessibility.font-scale;
+            font-weight: Typography.weight-medium;
+            color: root.enabled ? (
+                Accessibility.high-contrast-mode ? (
+                    root.primary ? Colors.high-contrast-bg : Colors.high-contrast-text
+                ) : (
+                    root.primary ? Colors.background-white : variant-color
+                )
+            ) : Colors.text-secondary;
+            vertical-alignment: center;
+        }
+    }
+    
+    // Enhanced touch area with accessibility support
+    touch-area := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        
+        // Enhanced click handling with accessibility feedback
+        clicked => {
+            if (root.enabled) {
+                root.clicked();
+            }
+        }
+    }
+}
+
+// Modern Card Component with enhanced accessibility, shadows and hover elevation
+export component ModernCard inherits Rectangle {
+    // Properties
+    in property <bool> hoverable: false;
+    in property <bool> elevated: false;
+    in property <bool> interactive: false;
+    in property <string> variant: "default"; // "default", "success", "warning", "error"
+    
+    // Custom accessibility properties (not overriding built-in ones)
+    in property <string> aria-label: "";
+    in property <string> aria-description: "";
+    
+    // Callbacks for interactive cards
+    callback clicked();
+    
+    // State
+    property <bool> hovered: false;
+    property <bool> pressed: false;
+    property <bool> card-focused: false; // Custom focus tracking
+    
+    // Dynamic border color based on variant with WCAG compliance
+    property <color> variant-border-color: root.variant == "success" ? Colors.success-green : (
+        root.variant == "warning" ? Colors.warning-orange : (
+            root.variant == "error" ? Colors.error-red : Colors.border-light
+        )
+    );
+    
+    // Enhanced styling with better visual hierarchy and accessibility
+    background: Accessibility.high-contrast-mode ? Colors.high-contrast-bg : Colors.background-card;
+    border-radius: BorderRadius.large;
+    border-width: root.variant != "default" ? 2px : 1px;
+    border-color: root.card-focused ? Colors.focus-ring : (
+        root.hovered && root.hoverable ? Colors.primary-navy : variant-border-color
+    );
+    
+    // Enhanced focus ring for keyboard navigation
+    if root.card-focused && root.interactive && Accessibility.show-focus-indicators : Rectangle {
+        x: -TouchTargets.focus-ring-offset;
+        y: -TouchTargets.focus-ring-offset;
+        width: parent.width + 2 * TouchTargets.focus-ring-offset;
+        height: parent.height + 2 * TouchTargets.focus-ring-offset;
+        border-radius: parent.border-radius + TouchTargets.focus-ring-offset;
+        border-width: TouchTargets.focus-ring-width;
+        border-color: Colors.focus-ring;
+        background: transparent;
+        
+        animate border-color {
+            duration: Accessibility.reduce-motion ? 0ms : Animations.micro;
+            easing: ease-out;
+        }
+    }
+    
+    // Enhanced drop shadow with multiple elevation levels (respects reduced motion)
+    drop-shadow-blur: root.elevated ? 12px : (
+        root.hovered && root.hoverable ? 8px : 4px
+    );
+    drop-shadow-color: root.elevated ? Shadows.shadow-dark : (
+        root.hovered && root.hoverable ? Shadows.shadow-medium : Shadows.shadow-light
+    );
+    drop-shadow-offset-y: root.elevated ? 6px : (
+        root.hovered && root.hoverable ? 4px : 2px
+    );
+    
+    // Subtle scale effect for interactive cards (respects reduced motion)
+    property <float> scale-factor: root.pressed && root.interactive ? 0.99 : 1.0;
+    
+    // Smooth animations for all state changes (respects accessibility preferences)
+    animate drop-shadow-blur, drop-shadow-offset-y, border-color, scale-factor {
+        duration: Accessibility.reduce-motion ? 0ms : Animations.fast;
+        easing: ease-out;
+    }
+    
+    // Touch area for interactive cards with enhanced accessibility
+    if root.hoverable || root.interactive : touch-area := TouchArea {
+        mouse-cursor: root.interactive ? pointer : default;
+        
+        clicked => {
+            if (root.interactive) {
+                root.clicked();
+            }
+        }
+        
+        moved => {
+            root.hovered = self.has-hover;
+        }
+        
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) {
+                root.pressed = true;
+            } else if (event.kind == PointerEventKind.up) {
+                root.pressed = false;
+            }
+        }
+    }
+}
+
+// Modern Input Field with enhanced accessibility, focus states and validation styling
+export component ModernInput inherits Rectangle {
+    // Properties
+    in-out property <string> text: "";
+    in property <string> placeholder-text: "";
+    in property <InputType> input-type: InputType.text;
+    in property <bool> enabled: true;
+    in property <bool> has-error: false;
+    in property <bool> has-success: false;
+    in property <string> error-message: "";
+    in property <string> helper-text: "";
+    in property <string> label: "";
+    
+    // Custom accessibility properties (not overriding built-in ones)
+    in property <string> aria-label: root.label != "" ? root.label : root.placeholder-text;
+    in property <string> aria-description: root.has-error ? root.error-message : root.helper-text;
+    
+    // Callbacks for accessibility
+    callback input-changed(string /* new-value */);
+    
+    // State
+    property <bool> input-focused: line-edit.has-focus;
+    property <bool> hovered: touch-area.has-hover;
+    property <bool> has-content: root.text != "";
+    
+    // Dynamic height based on label and messages
+    height: root.label != "" ? (
+        root.error-message != "" || root.helper-text != "" ? 90px : 70px
+    ) : (
+        root.error-message != "" || root.helper-text != "" ? 70px : TouchTargets.comfortable
+    );
+    
+    VerticalLayout {
+        spacing: Spacing.xs;
+        
+        // Label with enhanced accessibility (if provided)
+        if root.label != "" : Text {
+            text: root.label + (root.aria-description != "" && root.has-error ? " *" : "");
+            font-size: Typography.body-medium * Accessibility.font-scale;
+            font-weight: Typography.weight-medium;
+            color: Accessibility.high-contrast-mode ? Colors.high-contrast-text : (
+                root.has-error ? Colors.error-red : Colors.text-primary
+            );
+            animate color {
+                duration: Accessibility.reduce-motion ? 0ms : Animations.fast;
+                easing: ease-out;
+            }
+        }
+        
+        // Input container with enhanced accessibility styling
+        Rectangle {
+            height: TouchTargets.comfortable;
+            background: root.enabled ? (
+                Accessibility.high-contrast-mode ? Colors.high-contrast-bg : Colors.background-white
+            ) : Colors.background-light-gray;
+            border-radius: BorderRadius.small;
+            border-width: 2px;
+            
+            // Enhanced border color logic with validation states and focus indication
+            border-color: root.has-error ? Colors.error-red : (
+                root.has-success ? Colors.success-green : (
+                    root.input-focused ? Colors.focus-ring : (
+                        root.hovered ? Colors.border-medium : Colors.border-light
+                    )
+                )
+            );
+            
+            // Enhanced focus ring for keyboard navigation
+            if root.input-focused && Accessibility.show-focus-indicators : Rectangle {
+                x: -TouchTargets.focus-ring-offset;
+                y: -TouchTargets.focus-ring-offset;
+                width: parent.width + 2 * TouchTargets.focus-ring-offset;
+                height: parent.height + 2 * TouchTargets.focus-ring-offset;
+                border-radius: parent.border-radius + TouchTargets.focus-ring-offset;
+                border-width: TouchTargets.focus-ring-width;
+                border-color: Colors.focus-ring;
+                background: transparent;
+                
+                animate border-color {
+                    duration: Accessibility.reduce-motion ? 0ms : Animations.micro;
+                    easing: ease-out;
+                }
+            }
+            
+            // Subtle glow effect for focus state (respects reduced motion)
+            drop-shadow-blur: root.input-focused ? 4px : 0px;
+            drop-shadow-color: root.has-error ? #e53e3e20 : (
+                root.has-success ? #38a16920 : #3182ce20
+            );
+            
+            // Smooth animations for all state changes (respects accessibility preferences)
+            animate border-color, drop-shadow-blur {
+                duration: Accessibility.reduce-motion ? 0ms : Animations.fast;
+                easing: ease-out;
+            }
+            
+            HorizontalLayout {
+                padding-left: Spacing.input-padding;
+                padding-right: Spacing.input-padding;
+                spacing: Spacing.sm;
+                
+                // Input field with accessibility enhancements
+                line-edit := LineEdit {
+                    text <=> root.text;
+                    placeholder-text: root.placeholder-text;
+                    input-type: root.input-type;
+                    enabled: root.enabled;
+                    font-size: Typography.body-medium * Accessibility.font-scale;
+                    
+                    // Accessibility callbacks
+                    edited(new-text) => {
+                        root.input-changed(new-text);
+                    }
+                    
+                    accepted => {
+                        // Handle Enter key press for form submission
+                        root.input-changed(self.text);
+                    }
+                }
+                
+                // Status icon with enhanced accessibility (validation feedback)
+                if root.has-error || root.has-success : Text {
+                    text: root.has-error ? "❌" : "✅";
+                    font-size: Typography.body-medium * Accessibility.font-scale;
+                    vertical-alignment: center;
+                    
+                    // Enhanced animation (respects reduced motion)
+                    animate opacity {
+                        duration: Accessibility.reduce-motion ? 0ms : Animations.fast;
+                        easing: ease-out;
+                    }
+                }
+            }
+        }
+        
+        // Helper text or error message with enhanced accessibility
+        if root.error-message != "" || root.helper-text != "" : Text {
+            text: root.has-error ? root.error-message : root.helper-text;
+            font-size: Typography.body-small * Accessibility.font-scale;
+            color: Accessibility.high-contrast-mode ? Colors.high-contrast-text : (
+                root.has-error ? Colors.error-red : Colors.text-secondary
+            );
+            
+            // Enhanced animation (respects reduced motion)
+            animate color {
+                duration: Accessibility.reduce-motion ? 0ms : Animations.fast;
+                easing: ease-out;
+            }
+        }
+    }
+    
+    // Touch area for hover detection with accessibility support
+    touch-area := TouchArea {
+        // Focus management for click-to-focus behavior
+        clicked => {
+            line-edit.focus();
+        }
+    }
+}
+
+// Modern Icon Button with enhanced visual feedback
+export component ModernIconButton inherits Rectangle {
+    // Properties
+    in property <string> icon-text: ""; // Using text for icons (emoji or Unicode)
+    in property <bool> enabled: true;
+    in property <string> variant: "default"; // "default", "primary", "success", "warning", "danger"
+    in property <string> size: "medium"; // "small", "medium", "large"
+    in property <bool> circular: true;
+    
+    // Callbacks
+    callback clicked();
+    
+    // State
+    property <bool> pressed: touch-area.pressed;
+    property <bool> hovered: touch-area.has-hover;
+    
+    // Dynamic sizing
+    property <length> button-size: root.size == "small" ? 32px : (
+        root.size == "large" ? 56px : TouchTargets.comfortable
+    );
+    
+    // Dynamic colors based on variant
+    property <color> variant-color: root.variant == "primary" ? Colors.primary-navy : (
+        root.variant == "success" ? Colors.success-green : (
+            root.variant == "warning" ? Colors.warning-orange : (
+                root.variant == "danger" ? Colors.error-red : Colors.secondary-gray
+            )
+        )
+    );
+    
+    // Enhanced styling
+    width: root.button-size;
+    height: root.button-size;
+    border-radius: root.circular ? root.button-size / 2 : BorderRadius.medium;
+    
+    // Enhanced background with better state feedback
+    background: root.enabled ? (
+        root.variant == "default" ? (
+            root.pressed ? Colors.border-medium : (
+                root.hovered ? Colors.background-light-gray : transparent
+            )
+        ) : (
+            root.pressed ? variant-color : (
+                root.hovered ? variant-color : transparent
+            )
+        )
+    ) : transparent;
+    
+    // Enhanced border for non-default variants
+    border-width: root.variant != "default" && !root.hovered && !root.pressed ? 1px : 0px;
+    border-color: variant-color;
+    
+    // Enhanced drop shadow
+    drop-shadow-blur: root.hovered && root.enabled ? 4px : 0px;
+    drop-shadow-color: Shadows.shadow-light;
+    drop-shadow-offset-y: root.hovered && root.enabled ? 2px : 0px;
+    
+    // Scale effect for pressed state
+    property <float> scale-factor: root.pressed ? 0.95 : 1.0;
+    
+    // Smooth animations
+    animate background, border-width, drop-shadow-blur, drop-shadow-offset-y, scale-factor {
+        duration: Animations.fast;
+        easing: ease-out;
+    }
+    
+    // Icon with dynamic sizing and coloring
+    Text {
+        text: root.icon-text;
+        font-size: root.size == "small" ? Typography.body-medium : (
+            root.size == "large" ? Typography.heading-medium : Typography.heading-small
+        );
+        color: root.enabled ? (
+            root.variant == "default" ? Colors.text-primary : (
+                root.hovered || root.pressed ? Colors.background-white : variant-color
+            )
+        ) : Colors.text-secondary;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        animate color {
+            duration: Animations.fast;
+            easing: ease-out;
+        }
+    }
+    
+    // Enhanced touch area
+    touch-area := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            if (root.enabled) {
+                root.clicked();
+            }
+        }
+    }
+}
+
+// Icon System - Consistent outline-style icons using Unicode and emoji
+export global IconSystem {
+    // Navigation icons
+    out property <string> home: "🏠";
+    out property <string> profile: "👤";
+    out property <string> settings: "⚙️";
+    out property <string> logout: "🚪";
+    out property <string> back: "←";
+    out property <string> forward: "→";
+    out property <string> menu: "☰";
+    out property <string> close: "✕";
+    
+    // Action icons
+    out property <string> add: "➕";
+    out property <string> remove: "➖";
+    out property <string> edit: "✏️";
+    out property <string> delete: "🗑️";
+    out property <string> save: "💾";
+    out property <string> search: "🔍";
+    out property <string> filter: "🔽";
+    out property <string> refresh: "🔄";
+    
+    // Status icons
+    out property <string> success: "✅";
+    out property <string> error: "❌";
+    out property <string> warning: "⚠️";
+    out property <string> info: "ℹ️";
+    out property <string> loading: "⏳";
+    
+    // Payment icons
+    out property <string> cash: "💰";
+    out property <string> card: "💳";
+    out property <string> paypal: "🌐";
+    out property <string> nfc: "📱";
+    
+    // Beverage icons
+    out property <string> beer: "🍺";
+    out property <string> water: "💧";
+    out property <string> soda: "🥤";
+    out property <string> coffee: "☕";
+    out property <string> wine: "🍷";
+    out property <string> cocktail: "🍹";
+    
+    // Admin icons
+    out property <string> admin: "👑";
+    out property <string> users: "👥";
+    out property <string> inventory: "📦";
+    out property <string> reports: "📊";
+    out property <string> analytics: "📈";
+    
+    // Communication icons
+    out property <string> email: "📧";
+    out property <string> notification: "🔔";
+    out property <string> message: "💬";
+    
+    // UI icons
+    out property <string> expand: "⌄";
+    out property <string> collapse: "⌃";
+    out property <string> sort: "↕️";
+    out property <string> calendar: "📅";
+    out property <string> clock: "🕐";
+}
+
+// Modern Status Badge with enhanced styling
+export component StatusBadge inherits Rectangle {
+    // Properties
+    in property <string> text: "";
+    in property <string> status: "default"; // "success", "warning", "error", "info", "default"
+    in property <string> size: "medium"; // "small", "medium", "large"
+    
+    // Dynamic sizing
+    property <length> badge-height: root.size == "small" ? 20px : (
+        root.size == "large" ? 32px : 24px
+    );
+    
+    // Enhanced styling
+    height: root.badge-height;
+    min-width: root.size == "small" ? 50px : (
+        root.size == "large" ? 80px : 60px
+    );
+    border-radius: BorderRadius.xl;
+    
+    // Enhanced color system
+    background: root.status == "success" ? Colors.success-green : (
+        root.status == "warning" ? Colors.warning-orange : (
+            root.status == "error" ? Colors.error-red : (
+                root.status == "info" ? Colors.focus-blue : Colors.secondary-gray
+            )
+        )
+    );
+    
+    // Subtle glow effect
+    drop-shadow-blur: 2px;
+    drop-shadow-color: root.background;
+    drop-shadow-offset-y: 1px;
+    
+    // Badge text with dynamic sizing
+    Text {
+        text: root.text;
+        font-size: root.size == "small" ? Typography.body-small : (
+            root.size == "large" ? Typography.body-medium : Typography.body-small
+        );
+        font-weight: Typography.weight-medium;
+        color: Colors.background-white;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+// Enhanced Loading Spinner with better animation
+export component LoadingSpinner inherits Rectangle {
+    // Properties
+    in property <length> size: 24px;
+    in property <color> spinner-color: Colors.primary-navy;
+    
+    // Styling
+    width: root.size;
+    height: root.size;
+    
+    // Outer circle (static)
+    Rectangle {
+        width: parent.width;
+        height: parent.height;
+        border-radius: parent.width / 2;
+        border-width: 2px;
+        border-color: Colors.border-light;
+    }
+    
+    // Inner animated arc (simulated with opacity animation)
+    Rectangle {
+        width: parent.width;
+        height: parent.height;
+        border-radius: parent.width / 2;
+        border-width: 2px;
+        border-color: root.spinner-color;
+        
+        // Simulate rotation with opacity pulsing
+        property <float> opacity_value: 0.3;
+        opacity: self.opacity_value;
+        animate opacity_value {
+            duration: 1000ms;
+            easing: ease-in-out;
+            iteration-count: -1;
+        }
+    }
+}
+
+// Modern Section Header with enhanced typography
+export component SectionHeader inherits Rectangle {
+    // Properties
+    in property <string> title: "";
+    in property <string> subtitle: "";
+    in property <string> action-text: "";
+    in property <string> action-icon: "";
+    
+    // Callbacks
+    callback action-clicked();
+    
+    // Layout
+    height: root.subtitle != "" ? 70px : 50px;
+    
+    HorizontalLayout {
+        padding: Spacing.sm;
+        spacing: Spacing.md;
+        
+        // Title and subtitle section
+        VerticalLayout {
+            spacing: Spacing.xs;
+            
+            // Title
+            Text {
+                text: root.title;
+                font-size: Typography.heading-medium;
+                font-weight: Typography.weight-bold;
+                color: Colors.text-primary;
+            }
+            
+            // Subtitle (if provided)
+            if root.subtitle != "" : Text {
+                text: root.subtitle;
+                font-size: Typography.body-medium;
+                color: Colors.text-secondary;
+            }
+        }
+        
+        Rectangle {
+            // Spacer
+        }
+        
+        // Action button (if provided)
+        if root.action-text != "" : ModernButton {
+            text: root.action-text;
+            icon: root.action-icon;
+            primary: false;
+            clicked => {
+                root.action-clicked();
+            }
+        }
+    }
+}
+
+// Modern Toggle Switch Component
+export component ModernToggle inherits Rectangle {
+    // Properties
+    in-out property <bool> checked: false;
+    in property <bool> enabled: true;
+    in property <string> label: "";
+    
+    // Callbacks
+    callback toggled(bool /* new-state */);
+    
+    // State
+    property <bool> hovered: touch-area.has-hover;
+    
+    // Layout
+    height: root.label != "" ? 60px : 32px;
+    
+    VerticalLayout {
+        spacing: Spacing.sm;
+        
+        // Label (if provided)
+        if root.label != "" : Text {
+            text: root.label;
+            font-size: Typography.body-medium;
+            font-weight: Typography.weight-medium;
+            color: root.enabled ? Colors.text-primary : Colors.text-secondary;
+        }
+        
+        // Toggle switch
+        Rectangle {
+            width: 52px;
+            height: 32px;
+            border-radius: 16px;
+            background: root.enabled ? (
+                root.checked ? Colors.success-green : Colors.border-medium
+            ) : Colors.border-light;
+            
+            animate background {
+                duration: Animations.fast;
+                easing: ease-out;
+            }
+            
+            // Toggle handle
+            Rectangle {
+                width: 28px;
+                height: 28px;
+                border-radius: 14px;
+                background: Colors.background-white;
+                x: root.checked ? 22px : 2px;
+                y: 2px;
+                
+                // Enhanced shadow for depth
+                drop-shadow-blur: 4px;
+                drop-shadow-color: Shadows.shadow-light;
+                drop-shadow-offset-y: 2px;
+                
+                animate x {
+                    duration: Animations.fast;
+                    easing: ease-out;
+                }
+            }
+        }
+    }
+    
+    // Touch area
+    touch-area := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            if (root.enabled) {
+                root.checked = !root.checked;
+                root.toggled(root.checked);
+            }
+        }
+    }
+}
+
+// Modern Progress Bar Component
+export component ModernProgressBar inherits Rectangle {
+    // Properties
+    in property <float> progress: 0.0; // 0.0 to 1.0
+    in property <string> variant: "default"; // "default", "success", "warning", "error"
+    in property <bool> animated: false;
+    
+    // Dynamic color
+    property <color> progress-color: root.variant == "success" ? Colors.success-green : (
+        root.variant == "warning" ? Colors.warning-orange : (
+            root.variant == "error" ? Colors.error-red : Colors.primary-navy
+        )
+    );
+    
+    // Styling
+    height: 8px;
+    border-radius: 4px;
+    background: Colors.background-light-gray;
+    
+    // Progress fill
+    Rectangle {
+        width: parent.width * Math.max(0.0, Math.min(1.0, root.progress));
+        height: parent.height;
+        border-radius: parent.border-radius;
+        background: root.progress-color;
+        
+        animate width {
+            duration: root.animated ? Animations.medium : 0ms;
+            easing: ease-out;
+        }
+    }
+}
+
+// Modern Grid Layout Helper with responsive behavior
+export component ResponsiveGrid inherits Rectangle {
+    // Properties
+    in property <int> columns: 3;
+    in property <length> gap: Spacing.md;
+    in property <length> min-item-width: 200px;
+    
+    // Responsive column calculation
+    property <int> responsive-columns: Math.max(1, Math.min(root.columns, 
+        Math.floor(self.width / (root.min-item-width + root.gap))
+    ));
+    
+    // Grid implementation would use GridLayout in actual usage
+    // This provides the responsive calculation logic
+}
+
+// Modern Tooltip Component
+export component ModernTooltip inherits Rectangle {
+    // Properties
+    in property <string> text: "";
+    in property <bool> tooltip-visible: false;
+    in property <string> position: "top"; // "top", "bottom", "left", "right"
+    
+    // Only show when visible
+    opacity: root.tooltip-visible ? 1.0 : 0.0;
+    
+    // Styling
+    background: Colors.text-primary;
+    border-radius: BorderRadius.small;
+    height: 32px;
+    min-width: 80px;
+    
+    // Enhanced shadow for floating effect
+    drop-shadow-blur: 8px;
+    drop-shadow-color: Shadows.shadow-medium;
+    drop-shadow-offset-y: 4px;
+    
+    // Smooth fade animation
+    animate opacity {
+        duration: Animations.fast;
+        easing: ease-out;
+    }
+    
+    // Tooltip text
+    Text {
+        text: root.text;
+        font-size: Typography.body-small;
+        color: Colors.background-white;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+// Modern Notification Component
+export component ModernNotification inherits Rectangle {
+    // Properties
+    in property <string> title: "";
+    in property <string> message: "";
+    in property <string> type: "info"; // "info", "success", "warning", "error"
+    in property <bool> notification-visible: false;
+    in property <bool> dismissible: true;
+    
+    // Callbacks
+    callback dismissed();
+    
+    // Auto-hide timer (simplified - would need proper timer in real implementation)
+    property <bool> auto-hide: true;
+    
+    // Dynamic styling based on type
+    property <color> notification-color: root.type == "success" ? Colors.success-green : (
+        root.type == "warning" ? Colors.warning-orange : (
+            root.type == "error" ? Colors.error-red : Colors.focus-blue
+        )
+    );
+    
+    property <string> notification-icon: root.type == "success" ? IconSystem.success : (
+        root.type == "warning" ? IconSystem.warning : (
+            root.type == "error" ? IconSystem.error : IconSystem.info
+        )
+    );
+    
+    // Visibility and animation
+    opacity: root.notification-visible ? 1.0 : 0.0;
+    y: root.notification-visible ? 0px : -50px;
+    
+    // Styling
+    background: Colors.background-white;
+    border-radius: BorderRadius.large;
+    border-width: 1px;
+    border-color: root.notification-color;
+    height: 80px;
+    
+    // Enhanced shadow
+    drop-shadow-blur: 12px;
+    drop-shadow-color: Shadows.shadow-medium;
+    drop-shadow-offset-y: 6px;
+    
+    // Smooth slide and fade animation
+    animate opacity, y {
+        duration: Animations.medium;
+        easing: ease-out;
+    }
+    
+    HorizontalLayout {
+        padding: Spacing.md;
+        spacing: Spacing.md;
+        
+        // Status icon
+        Text {
+            text: root.notification-icon;
+            font-size: Typography.heading-small;
+            color: root.notification-color;
+            vertical-alignment: center;
+        }
+        
+        // Content
+        VerticalLayout {
+            spacing: Spacing.xs;
+            
+            // Title
+            Text {
+                text: root.title;
+                font-size: Typography.body-medium;
+                font-weight: Typography.weight-medium;
+                color: Colors.text-primary;
+            }
+            
+            // Message
+            Text {
+                text: root.message;
+                font-size: Typography.body-small;
+                color: Colors.text-secondary;
+            }
+        }
+        
+        Rectangle {
+            // Spacer
+        }
+        
+        // Dismiss button
+        if root.dismissible : ModernIconButton {
+            icon-text: IconSystem.close;
+            size: "small";
+            clicked => {
+                root.dismissed();
+            }
+        }
+    }
+}
+
+// Modern Dropdown Component
+export component ModernDropdown inherits Rectangle {
+    // Properties
+    in property <string> placeholder: "Select option...";
+    in property <[string]> options: [];
+    in-out property <int> selected-index: -1;
+    in property <bool> enabled: true;
+    
+    // Callbacks
+    callback selection-changed(int /* index */, string /* value */);
+    
+    // State
+    property <bool> expanded: false;
+    property <bool> hovered: touch-area.has-hover;
+    
+    // Current selection text
+    property <string> current-text: root.selected-index >= 0 && root.selected-index < root.options.length ? 
+        root.options[root.selected-index] : root.placeholder;
+    
+    // Styling
+    height: TouchTargets.comfortable;
+    background: root.enabled ? Colors.background-white : Colors.background-light-gray;
+    border-radius: BorderRadius.small;
+    border-width: 2px;
+    border-color: root.expanded ? Colors.focus-blue : (
+        root.hovered ? Colors.border-medium : Colors.border-light
+    );
+    
+    // Enhanced shadow when expanded
+    drop-shadow-blur: root.expanded ? 8px : 0px;
+    drop-shadow-color: Shadows.shadow-light;
+    drop-shadow-offset-y: root.expanded ? 4px : 0px;
+    
+    // Smooth animations
+    animate border-color, drop-shadow-blur, drop-shadow-offset-y {
+        duration: Animations.fast;
+        easing: ease-out;
+    }
+    
+    HorizontalLayout {
+        padding-left: Spacing.input-padding;
+        padding-right: Spacing.input-padding;
+        spacing: Spacing.sm;
+        
+        // Selected text
+        Text {
+            text: root.current-text;
+            font-size: Typography.body-medium;
+            color: root.selected-index >= 0 ? Colors.text-primary : Colors.text-secondary;
+            vertical-alignment: center;
+        }
+        
+        Rectangle {
+            // Spacer
+        }
+        
+        // Dropdown arrow
+        Text {
+            text: root.expanded ? IconSystem.collapse : IconSystem.expand;
+            font-size: Typography.body-medium;
+            color: Colors.text-secondary;
+            vertical-alignment: center;
+        }
+    }
+    
+    // Touch area
+    touch-area := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            if (root.enabled) {
+                root.expanded = !root.expanded;
+            }
+        }
+    }
+    
+    // Dropdown options (simplified - would need proper popup in real implementation)
+    if root.expanded : Rectangle {
+        y: parent.height + 4px;
+        width: parent.width;
+        height: Math.min(200px, root.options.length * 40px);
+        background: Colors.background-white;
+        border-radius: BorderRadius.small;
+        border-width: 1px;
+        border-color: Colors.border-light;
+        
+        drop-shadow-blur: 8px;
+        drop-shadow-color: Shadows.shadow-medium;
+        drop-shadow-offset-y: 4px;
+        
+        // Options would be implemented with a ListView in real usage
+        Text {
+            text: "Options: " + root.options.length;
+            font-size: Typography.body-small;
+            color: Colors.text-secondary;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// Enhanced Responsive Grid Layout with adaptive behavior
+export component EnhancedResponsiveGrid inherits Rectangle {
+    // Properties
+    in property <int> columns: 3;
+    in property <length> gap: Spacing.md;
+    in property <length> min-item-width: 200px;
+    in property <length> container-width: self.width;
+    
+    // Responsive column calculation based on container width
+    property <int> responsive-columns: Math.max(1, Math.min(root.columns, 
+        Math.floor(root.container-width / (root.min-item-width + root.gap))
+    ));
+    
+    // Responsive gap calculation with fixed values for now
+    property <length> responsive-gap: root.container-width < 768px ? 
+        12px : (
+            root.container-width < 1024px ? 
+                16px : 20px
+        );
+    
+    // Responsive padding calculation with fixed values for now
+    property <length> responsive-padding: root.container-width < 768px ? 
+        16px : (
+            root.container-width < 1024px ? 
+                24px : 32px
+        );
+    
+    // Grid implementation using GridLayout
+    GridLayout {
+        spacing: root.responsive-gap;
+        padding: root.responsive-padding;
+        
+        // The actual grid items would be added by the parent component
+        // This provides the responsive calculation and layout structure
+    }
+}
+
+// Skeleton Loading Component for elegant loading states
+export component SkeletonLoader inherits Rectangle {
+    // Properties
+    in property <length> skeleton-width: 200px;
+    in property <length> skeleton-height: 20px;
+    in property <string> variant: "text"; // "text", "card", "circle", "button"
+    in property <bool> animated: true;
+    
+    // Dynamic sizing based on variant
+    width: root.variant == "circle" ? root.skeleton-height : root.skeleton-width;
+    height: root.skeleton-height;
+    
+    // Dynamic border radius based on variant
+    border-radius: root.variant == "circle" ? root.skeleton-height / 2 : (
+        root.variant == "card" ? BorderRadius.large : BorderRadius.small
+    );
+    
+    // Skeleton background with shimmer effect
+    background: Colors.background-light-gray;
+    
+    // Shimmer overlay
+    Rectangle {
+        width: parent.width;
+        height: parent.height;
+        border-radius: parent.border-radius;
+        
+        // Shimmer gradient effect (simplified)
+        property <float> shimmer-opacity: 0.3;
+        background: Colors.border-light;
+        opacity: root.animated ? self.shimmer-opacity : 0.5;
+        
+        // Shimmer animation
+        animate shimmer-opacity {
+            duration: Animations.loading;
+            easing: ease-in-out;
+            iteration-count: root.animated ? -1 : 0;
+        }
+    }
+}
+
+// Card Skeleton for beverage cards
+export component BeverageCardSkeleton inherits Rectangle {
+    height: 80px;
+    background: Colors.background-card;
+    border-radius: BorderRadius.large;
+    border-width: 1px;
+    border-color: Colors.border-light;
+    
+    HorizontalLayout {
+        padding: Spacing.lg;
+        spacing: Spacing.lg;
+        
+        // Icon skeleton
+        SkeletonLoader {
+            skeleton-width: 40px;
+            skeleton-height: 40px;
+            variant: "circle";
+        }
+        
+        // Content skeleton
+        VerticalLayout {
+            spacing: Spacing.sm;
+            
+            // Title skeleton
+            SkeletonLoader {
+                skeleton-width: 120px;
+                skeleton-height: 18px;
+                variant: "text";
+            }
+            
+            // Subtitle skeleton
+            SkeletonLoader {
+                skeleton-width: 180px;
+                skeleton-height: 14px;
+                variant: "text";
+            }
+        }
+        
+        Rectangle {
+            // Spacer
+        }
+        
+        // Button skeleton
+        SkeletonLoader {
+            skeleton-width: 80px;
+            skeleton-height: TouchTargets.comfortable;
+            variant: "button";
+        }
+    }
+}
+
+// Enhanced Loading Spinner with multiple variants and responsive sizing
+export component EnhancedLoadingSpinner inherits Rectangle {
+    // Properties
+    in property <length> size: 24px;
+    in property <color> spinner-color: Colors.primary-navy;
+    in property <string> spinner-variant: "default"; // "default", "dots", "pulse"
+    
+    // Responsive sizing
+    property <length> responsive-size: root.size;
+    
+    // Styling
+    width: root.responsive-size;
+    height: root.responsive-size;
+    
+    if root.spinner-variant == "default" : Rectangle {
+        // Outer circle (static)
+        Rectangle {
+            width: parent.width;
+            height: parent.height;
+            border-radius: parent.width / 2;
+            border-width: 2px;
+            border-color: Colors.border-light;
+        }
+        
+        // Inner animated arc
+        Rectangle {
+            width: parent.width;
+            height: parent.height;
+            border-radius: parent.width / 2;
+            border-width: 3px;
+            border-color: root.spinner-color;
+            
+            // Rotation simulation with opacity pulsing
+            property <float> rotation-opacity: 0.2;
+            opacity: self.rotation-opacity;
+            
+            animate rotation-opacity {
+                duration: Animations.loading;
+                easing: ease-in-out;
+                iteration-count: -1;
+            }
+        }
+    }
+    
+    if root.spinner-variant == "dots" : HorizontalLayout {
+        spacing: 4px;
+        alignment: center;
+        
+        // Three dots with staggered animation
+        Rectangle {
+            width: root.responsive-size / 4;
+            height: root.responsive-size / 4;
+            border-radius: self.width / 2;
+            background: root.spinner-color;
+            
+            property <float> dot1-scale: 1.0;
+            animate dot1-scale {
+                duration: 600ms;
+                easing: ease-in-out;
+                iteration-count: -1;
+            }
+        }
+        
+        Rectangle {
+            width: root.responsive-size / 4;
+            height: root.responsive-size / 4;
+            border-radius: self.width / 2;
+            background: root.spinner-color;
+            
+            property <float> dot2-scale: 1.0;
+            animate dot2-scale {
+                duration: 600ms;
+                easing: ease-in-out;
+                iteration-count: -1;
+            }
+        }
+        
+        Rectangle {
+            width: root.responsive-size / 4;
+            height: root.responsive-size / 4;
+            border-radius: self.width / 2;
+            background: root.spinner-color;
+            
+            property <float> dot3-scale: 1.0;
+            animate dot3-scale {
+                duration: 600ms;
+                easing: ease-in-out;
+                iteration-count: -1;
+            }
+        }
+    }
+    
+    if root.spinner-variant == "pulse" : Rectangle {
+        width: parent.width;
+        height: parent.height;
+        border-radius: parent.width / 2;
+        background: root.spinner-color;
+        
+        property <float> pulse-opacity: 0.3;
+        opacity: self.pulse-opacity;
+        
+        animate pulse-opacity {
+            duration: 800ms;
+            easing: ease-in-out;
+            iteration-count: -1;
+        }
+    }
+}
+
+// Responsive Beverage Card with enhanced accessibility, animations and touch targets
+export component ResponsiveBeverageCard inherits Rectangle {
+    // Properties
+    in property <string> beverage-name: "";
+    in property <string> beverage-icon: "🍺";
+    in property <string> price-text: "";
+    in property <string> stock-text: "";
+    in property <bool> in-stock: true;
+    in property <bool> loading: false;
+    
+    // Custom accessibility properties (not overriding built-in ones)
+    in property <string> aria-label: root.beverage-name + ", " + root.price-text + ", " + root.stock-text;
+    in property <string> aria-description: root.in-stock ? "Available for purchase" : "Out of stock";
+    
+    // Callbacks
+    callback purchase-clicked();
+    
+    // State
+    property <bool> hovered: touch-area.has-hover;
+    property <bool> pressed: touch-area.pressed;
+    property <bool> card-focused: false; // Custom focus tracking
+    
+    // Responsive sizing with enhanced touch targets
+    height: 80px;
+    
+    // Enhanced styling with micro-interactions and accessibility compliance
+    background: Accessibility.high-contrast-mode ? Colors.high-contrast-bg : Colors.background-card;
+    border-radius: BorderRadius.large;
+    border-width: 1px;
+    border-color: root.card-focused ? Colors.focus-ring : (
+        root.hovered ? Colors.primary-navy : Colors.border-light
+    );
+    
+    // Enhanced focus ring for keyboard navigation
+    if root.card-focused && Accessibility.show-focus-indicators : Rectangle {
+        x: -TouchTargets.focus-ring-offset;
+        y: -TouchTargets.focus-ring-offset;
+        width: parent.width + 2 * TouchTargets.focus-ring-offset;
+        height: parent.height + 2 * TouchTargets.focus-ring-offset;
+        border-radius: parent.border-radius + TouchTargets.focus-ring-offset;
+        border-width: TouchTargets.focus-ring-width;
+        border-color: Colors.focus-ring;
+        background: transparent;
+        
+        animate border-color {
+            duration: Accessibility.reduce-motion ? 0ms : Animations.micro;
+            easing: ease-out;
+        }
+    }
+    
+    // Enhanced drop shadow with elevation feedback (respects reduced motion)
+    drop-shadow-blur: root.pressed ? 2px : (root.hovered ? 8px : 4px);
+    drop-shadow-color: root.hovered ? Shadows.shadow-medium : Shadows.shadow-light;
+    drop-shadow-offset-y: root.pressed ? 1px : (root.hovered ? 4px : 2px);
+    
+    // Subtle scale effect for pressed state (respects reduced motion)
+    property <float> scale-factor: root.pressed ? 0.99 : 1.0;
+    
+    // Smooth micro-interactions (200-300ms) with accessibility support
+    animate border-color, drop-shadow-blur, drop-shadow-offset-y, scale-factor {
+        duration: Accessibility.reduce-motion ? 0ms : Animations.fast; // 200ms
+        easing: Animations.ease-standard;
+    }
+    
+    // Loading state overlay with accessibility announcement
+    if root.loading : Rectangle {
+        background: #ffffff80;
+        border-radius: parent.border-radius;
+        
+        // Loading spinner
+        EnhancedLoadingSpinner {
+            size: 32px;
+            spinner-variant: "pulse";
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+        }
+        
+        // Screen reader announcement for loading state (hidden text)
+        Text {
+            text: "Loading " + root.beverage-name;
+            opacity: 0; // Hidden visually but available to screen readers
+            font-size: 1px; // Minimal visual footprint
+            x: -1000px; // Move off-screen
+        }
+    }
+    
+    // Card content with enhanced accessibility
+    if !root.loading : HorizontalLayout {
+        padding: Spacing.lg;
+        spacing: Spacing.lg;
+        
+        // Beverage icon with animation and accessibility
+        Text {
+            text: root.beverage-icon;
+            font-size: Typography.heading-large * Accessibility.font-scale;
+            vertical-alignment: center;
+            
+            // Subtle bounce on hover (respects reduced motion)
+            property <float> icon-scale: root.hovered && !Accessibility.reduce-motion ? 1.1 : 1.0;
+            animate icon-scale {
+                duration: Accessibility.reduce-motion ? 0ms : Animations.micro; // 150ms
+                easing: Animations.ease-spring;
+            }
+        }
+        
+        // Beverage info with enhanced contrast and font scaling
+        VerticalLayout {
+            spacing: Spacing.xs;
+            
+            Text {
+                text: root.beverage-name;
+                font-size: Typography.heading-small * Accessibility.font-scale;
+                font-weight: Typography.weight-medium;
+                color: Accessibility.high-contrast-mode ? Colors.high-contrast-text : Colors.text-primary;
+            }
+            
+            Text {
+                text: root.price-text + " • " + root.stock-text;
+                font-size: Typography.body-medium * Accessibility.font-scale;
+                color: Accessibility.high-contrast-mode ? Colors.high-contrast-text : (
+                    root.in-stock ? Colors.text-secondary : Colors.error-red
+                );
+            }
+        }
+        
+        Rectangle {
+            // Spacer
+        }
+        
+        // Purchase button with enhanced accessibility and touch target
+        ModernButton {
+            text: "Buy";
+            primary: true;
+            enabled: root.in-stock && !root.loading;
+            min-width: TouchTargets.comfortable;
+            min-height: TouchTargets.comfortable;
+            clicked => {
+                root.purchase-clicked();
+            }
+        }
+    }
+    
+    // Enhanced touch area with proper accessibility support
+    touch-area := TouchArea {
+        mouse-cursor: root.in-stock && !root.loading ? pointer : default;
+        
+        clicked => {
+            if (root.in-stock && !root.loading) {
+                root.purchase-clicked();
+            }
+        }
+    }
+    
+    // Hidden text for screen readers with full context
+    Text {
+        text: root.aria-label + ". " + root.aria-description + 
+              (root.loading ? ". Loading." : "") + 
+              (root.card-focused ? ". Focused." : "");
+        opacity: 0; // Hidden visually but available to screen readers
+        font-size: 1px; // Minimal visual footprint
+        x: -1000px; // Move off-screen for screen readers only
+    }
+}
+
+// Responsive Layout Container with adaptive behavior
+export component ResponsiveContainer inherits Rectangle {
+    // Properties
+    in property <length> container-max-width: 1200px;
+    
+    // Simple fixed width for now
+    width: root.container-max-width;
+}
+
+// Purchase Success Notification with smooth animations
+export component PurchaseSuccessNotification inherits Rectangle {
+    // Properties
+    in property <bool> notification-visible: false;
+    in property <string> beverage-name: "";
+    in property <string> beverage-icon: "";
+    in property <int> quantity: 1;
+    in property <string> new-balance: "";
+    
+    // Callbacks
+    callback dismissed();
+    
+    // Positioning and visibility
+    y: root.notification-visible ? 20px : -100px;
+    width: 350px;
+    height: 80px;
+    
+    // Enhanced styling with success theme
+    background: Colors.success-green;
+    border-radius: BorderRadius.large;
+    border-width: 1px;
+    border-color: #2f855a;
+    
+    // Enhanced shadow for floating effect
+    drop-shadow-blur: 16px;
+    drop-shadow-color: #38a16920;
+    drop-shadow-offset-y: 8px;
+    
+    // Smooth slide and fade animation (respects reduced motion)
+    animate y {
+        duration: Accessibility.reduce-motion ? 0ms : Animations.medium;
+        easing: Animations.ease-spring;
+    }
+    
+    // Auto-dismiss timer (simplified - would need proper timer in real implementation)
+    property <bool> auto-dismiss: true;
+    
+    HorizontalLayout {
+        padding: Spacing.md;
+        spacing: Spacing.md;
+        
+        // Success icon with pulse animation
+        Text {
+            text: IconSystem.success;
+            font-size: Typography.heading-small * Accessibility.font-scale;
+            color: Colors.background-white;
+            vertical-alignment: center;
+            
+            // Subtle pulse animation (respects reduced motion)
+            property <float> success-pulse: root.notification-visible && !Accessibility.reduce-motion ? 1.1 : 1.0;
+            animate success-pulse {
+                duration: Accessibility.reduce-motion ? 0ms : 800ms;
+                easing: ease-in-out;
+                iteration-count: root.notification-visible ? 3 : 0;
+            }
+        }
+        
+        // Notification content
+        VerticalLayout {
+            spacing: Spacing.xs;
+            
+            // Success message
+            Text {
+                text: "Kauf erfolgreich!";
+                font-size: Typography.body-medium * Accessibility.font-scale;
+                font-weight: Typography.weight-bold;
+                color: Colors.background-white;
+            }
+            
+            // Purchase details
+            HorizontalLayout {
+                spacing: Spacing.sm;
+                
+                Text {
+                    text: root.beverage-icon;
+                    font-size: Typography.body-medium * Accessibility.font-scale;
+                    color: Colors.background-white;
+                    vertical-alignment: center;
+                }
+                
+                Text {
+                    text: root.quantity + "x " + root.beverage-name;
+                    font-size: Typography.body-small * Accessibility.font-scale;
+                    color: Colors.background-white;
+                    vertical-alignment: center;
+                }
+                
+                Text {
+                    text: "• Guthaben: " + root.new-balance;
+                    font-size: Typography.body-small * Accessibility.font-scale;
+                    color: Colors.background-white;
+                    vertical-alignment: center;
+                }
+            }
+        }
+        
+        Rectangle {
+            // Spacer
+        }
+        
+        // Dismiss button
+        ModernIconButton {
+            icon-text: IconSystem.close;
+            size: "small";
+            variant: "default";
+            clicked => {
+                root.dismissed();
+            }
+        }
+    }
+    
+    // Auto-dismiss after 4 seconds (simplified implementation)
+    // In a real implementation, this would use a proper timer
+    if root.notification-visible : Rectangle {
+        opacity: 0;
+        
+        // Simulate auto-dismiss by triggering after animation completes
+        property <float> auto-dismiss-trigger: 1.0;
+        animate auto-dismiss-trigger {
+            duration: 4000ms; // 4 seconds
+            easing: linear;
+        }
+    }
+}

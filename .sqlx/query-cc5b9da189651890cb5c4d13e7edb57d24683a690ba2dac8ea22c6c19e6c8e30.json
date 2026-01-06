@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "\n            INSERT INTO transactions (\n                id, user_id, beverage_id, transaction_type, amount, tick_amount,\n                tick_price_at_time, beverage_price_at_time, description, is_reverted, created_at\n            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 11
+    },
+    "nullable": []
+  },
+  "hash": "cc5b9da189651890cb5c4d13e7edb57d24683a690ba2dac8ea22c6c19e6c8e30"
+}

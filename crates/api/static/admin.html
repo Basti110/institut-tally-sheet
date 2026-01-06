@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Bar Tally System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/main.css">
+    <style>
+        .admin-header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            color: var(--color-text-inverse);
+            padding: var(--spacing-8) 0;
+        }
+        
+        .admin-nav {
+            background-color: var(--color-bg-card);
+            border-bottom: 1px solid var(--color-gray-200);
+            padding: var(--spacing-4) 0;
+            margin-bottom: var(--spacing-8);
+        }
+        
+        .admin-nav-tabs {
+            display: flex;
+            gap: var(--spacing-6);
+        }
+        
+        .admin-nav-tab {
+            padding: var(--spacing-3) var(--spacing-4);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-text-secondary);
+        }
+        
+        .admin-nav-tab.active {
+            background-color: var(--color-primary);
+            color: var(--color-text-inverse);
+        }
+        
+        .admin-nav-tab:hover:not(.active) {
+            background-color: var(--color-gray-100);
+        }
+        
+        .admin-section {
+            display: none;
+        }
+        
+        .admin-section.active {
+            display: block;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-6);
+            margin-bottom: var(--spacing-8);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-secondary-light) 100%);
+            color: var(--color-text-inverse);
+            padding: var(--spacing-6);
+            border-radius: var(--radius-lg);
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: var(--font-size-3xl);
+            font-weight: var(--font-weight-bold);
+            margin-bottom: var(--spacing-2);
+        }
+        
+        .stat-label {
+            font-size: var(--font-size-sm);
+            opacity: 0.9;
+        }
+        
+        .action-card {
+            background-color: var(--color-bg-card);
+            border: 1px solid var(--color-gray-200);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-6);
+            margin-bottom: var(--spacing-6);
+        }
+        
+        .action-card h3 {
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-4);
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .form-row.single {
+            grid-template-columns: 1fr;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--color-bg-card);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .data-table th {
+            background-color: var(--color-gray-100);
+            padding: var(--spacing-4);
+            text-align: left;
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-text-primary);
+            border-bottom: 1px solid var(--color-gray-200);
+        }
+        
+        .data-table td {
+            padding: var(--spacing-4);
+            border-bottom: 1px solid var(--color-gray-200);
+        }
+        
+        .data-table tr:hover {
+            background-color: var(--color-gray-50);
+        }
+        
+        .status-badge {
+            padding: var(--spacing-1) var(--spacing-3);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-xs);
+            font-weight: var(--font-weight-medium);
+        }
+        
+        .status-badge.admin {
+            background-color: var(--color-primary);
+            color: var(--color-text-inverse);
+        }
+        
+        .status-badge.user {
+            background-color: var(--color-gray-200);
+            color: var(--color-text-primary);
+        }
+        
+        .status-badge.low-stock {
+            background-color: var(--color-warning);
+            color: var(--color-text-inverse);
+        }
+        
+        .status-badge.out-of-stock {
+            background-color: var(--color-error);
+            color: var(--color-text-inverse);
+        }
+        
+        .status-badge.in-stock {
+            background-color: var(--color-success);
+            color: var(--color-text-inverse);
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: var(--spacing-2);
+        }
+        
+        .btn-icon {
+            padding: var(--spacing-2);
+            min-height: 36px;
+            width: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .financial-summary {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            color: var(--color-text-inverse);
+            padding: var(--spacing-8);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-8);
+        }
+        
+        .financial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-6);
+            margin-top: var(--spacing-6);
+        }
+        
+        .financial-item {
+            text-align: center;
+        }
+        
+        .financial-value {
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-weight-bold);
+            margin-bottom: var(--spacing-1);
+        }
+        
+        .financial-label {
+            font-size: var(--font-size-sm);
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="flex items-center justify-between">
+                <a href="/" class="navbar-brand">🍺 Bar Tally System</a>
+                <ul class="navbar-nav">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/profile">Profile</a></li>
+                    <li><a href="/history">History</a></li>
+                    <li><a href="/admin" class="active">Admin</a></li>
+                    <li><a href="/logout">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="container">
+            <h1 class="mb-2">Admin Panel</h1>
+            <p class="mb-0">Manage your bar tally system with professional tools</p>
+        </div>
+    </header>
+
+    <!-- Admin Navigation -->
+    <nav class="admin-nav">
+        <div class="container">
+            <div class="admin-nav-tabs">
+                <div class="admin-nav-tab active" data-section="dashboard">📊 Dashboard</div>
+                <div class="admin-nav-tab" data-section="beverages">🍺 Beverages</div>
+                <div class="admin-nav-tab" data-section="users">👥 Users</div>
+                <div class="admin-nav-tab" data-section="reports">📈 Reports</div>
+                <div class="admin-nav-tab" data-section="settings">⚙️ Settings</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container" style="padding-bottom: var(--spacing-12);">
+        
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="admin-section active">
+            <!-- Stats Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">156</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">24</div>
+                    <div class="stat-label">Beverages</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">1,247</div>
+                    <div class="stat-label">Transactions Today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">€2,456</div>
+                    <div class="stat-label">Revenue Today</div>
+                </div>
+            </div>
+
+            <!-- Financial Summary -->
+            <div class="financial-summary">
+                <h2 class="mb-0">Financial Overview</h2>
+                <div class="financial-grid">
+                    <div class="financial-item">
+                        <div class="financial-value">€12,450</div>
+                        <div class="financial-label">Total Revenue</div>
+                    </div>
+                    <div class="financial-item">
+                        <div class="financial-value">€8,230</div>
+                        <div class="financial-label">Outstanding Balance</div>
+                    </div>
+                    <div class="financial-item">
+                        <div class="financial-value">€1,890</div>
+                        <div class="financial-label">Cash on Hand</div>
+                    </div>
+                    <div class="financial-item">
+                        <div class="financial-value">€2,330</div>
+                        <div class="financial-label">Profit Margin</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">Recent Activity</h3>
+                </div>
+                <div class="card-body">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>14:32</td>
+                                <td>Max Mustermann</td>
+                                <td>Purchased Beer</td>
+                                <td class="text-error">-2.0 🍺</td>
+                            </tr>
+                            <tr>
+                                <td>14:28</td>
+                                <td>Anna Schmidt</td>
+                                <td>PayPal Payment</td>
+                                <td class="text-success">+10.0 🍺</td>
+                            </tr>
+                            <tr>
+                                <td>14:25</td>
+                                <td>John Doe</td>
+                                <td>Purchased Coffee</td>
+                                <td class="text-error">-1.0 🍺</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Beverages Section -->
+        <section id="beverages" class="admin-section">
+            <!-- Add New Beverage -->
+            <div class="action-card">
+                <h3>Add New Beverage</h3>
+                <form id="addBeverageForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Beverage Name</label>
+                            <input type="text" class="form-input" placeholder="e.g., Premium Beer" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Price (Ticks)</label>
+                            <input type="number" step="0.1" class="form-input" placeholder="2.0" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Pfand Cost (Optional)</label>
+                            <input type="number" step="0.1" class="form-input" placeholder="0.25">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Initial Stock</label>
+                            <input type="number" class="form-input" placeholder="0" value="0">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Beverage</button>
+                </form>
+            </div>
+
+            <!-- Beverage Management -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">Manage Beverages</h3>
+                </div>
+                <div class="card-body">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>🍺 Premium Beer</td>
+                                <td>2.0 🍺</td>
+                                <td>24</td>
+                                <td><span class="status-badge in-stock">In Stock</span></td>
+                                <td>
+                                    <div class="quick-actions">
+                                        <button class="btn btn-sm btn-secondary">Edit</button>
+                                        <button class="btn btn-sm btn-primary">Stock</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>🥤 Cola</td>
+                                <td>1.5 🍺</td>
+                                <td>5</td>
+                                <td><span class="status-badge low-stock">Low Stock</span></td>
+                                <td>
+                                    <div class="quick-actions">
+                                        <button class="btn btn-sm btn-secondary">Edit</button>
+                                        <button class="btn btn-sm btn-warning">Restock</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>🧃 Orange Juice</td>
+                                <td>1.2 🍺</td>
+                                <td>0</td>
+                                <td><span class="status-badge out-of-stock">Out of Stock</span></td>
+                                <td>
+                                    <div class="quick-actions">
+                                        <button class="btn btn-sm btn-secondary">Edit</button>
+                                        <button class="btn btn-sm btn-error">Restock</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Users Section -->
+        <section id="users" class="admin-section">
+            <!-- User Management Actions -->
+            <div class="action-card">
+                <h3>User Management</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Search Users</label>
+                        <input type="text" class="form-input" placeholder="Search by name or email...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Filter by Role</label>
+                        <select class="form-input">
+                            <option value="">All Users</option>
+                            <option value="admin">Admins Only</option>
+                            <option value="user">Regular Users</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">All Users</h3>
+                </div>
+                <div class="card-body">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Balance</th>
+                                <th>Role</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Max Mustermann</td>
+                                <td>max@example.com</td>
+                                <td class="text-success">12.5 🍺</td>
+                                <td><span class="status-badge admin">Admin</span></td>
+                                <td>
+                                    <div class="quick-actions">
+                                        <button class="btn btn-sm btn-secondary">Edit</button>
+                                        <button class="btn btn-sm btn-primary">Balance</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Anna Schmidt</td>
+                                <td>anna@example.com</td>
+                                <td class="text-error">-3.2 🍺</td>
+                                <td><span class="status-badge user">User</span></td>
+                                <td>
+                                    <div class="quick-actions">
+                                        <button class="btn btn-sm btn-secondary">Edit</button>
+                                        <button class="btn btn-sm btn-warning">Elevate</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>John Doe</td>
+                                <td>john@example.com</td>
+                                <td class="text-success">8.0 🍺</td>
+                                <td><span class="status-badge user">User</span></td>
+                                <td>
+                                    <div class="quick-actions">
+                                        <button class="btn btn-sm btn-secondary">Edit</button>
+                                        <button class="btn btn-sm btn-primary">Balance</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="admin-section">
+            <div class="grid grid-cols-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="mb-0">Sales Report</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-4">Generate detailed sales reports for any time period.</p>
+                        <div class="form-group">
+                            <label class="form-label">Time Period</label>
+                            <select class="form-input">
+                                <option>Last 7 days</option>
+                                <option>Last 30 days</option>
+                                <option>Last 3 months</option>
+                                <option>Custom range</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary">Generate Report</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="mb-0">User Activity</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-4">Analyze user behavior and transaction patterns.</p>
+                        <div class="form-group">
+                            <label class="form-label">Report Type</label>
+                            <select class="form-input">
+                                <option>Top Users</option>
+                                <option>Transaction Volume</option>
+                                <option>Payment Methods</option>
+                                <option>Balance Analysis</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary">Generate Report</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings" class="admin-section">
+            <div class="action-card">
+                <h3>System Configuration</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Tick Value (EUR)</label>
+                        <input type="number" step="0.01" class="form-input" value="1.00">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Transaction Reversal Window (minutes)</label>
+                        <input type="number" class="form-input" value="30">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Interest Rate (% per month)</label>
+                        <input type="number" step="0.1" class="form-input" value="2.0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Low Stock Threshold</label>
+                        <input type="number" class="form-input" value="10">
+                    </div>
+                </div>
+                <button class="btn btn-primary">Save Settings</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">System Information</h3>
+                </div>
+                <div class="card-body">
+                    <div class="grid grid-cols-2">
+                        <div>
+                            <h4>Database</h4>
+                            <p class="text-muted">SQLite v3.42.0</p>
+                            <p class="text-sm">Last backup: 2 hours ago</p>
+                        </div>
+                        <div>
+                            <h4>System Status</h4>
+                            <p class="text-success">All systems operational</p>
+                            <p class="text-sm">Uptime: 15 days, 4 hours</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab switching functionality
+            const tabs = document.querySelectorAll('.admin-nav-tab');
+            const sections = document.querySelectorAll('.admin-section');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const targetSection = this.dataset.section;
+                    
+                    // Remove active class from all tabs and sections
+                    tabs.forEach(t => t.classList.remove('active'));
+                    sections.forEach(s => s.classList.remove('active'));
+                    
+                    // Add active class to clicked tab and corresponding section
+                    this.classList.add('active');
+                    document.getElementById(targetSection).classList.add('active');
+                });
+            });
+            
+            // Form submissions
+            document.getElementById('addBeverageForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Beverage would be added via API call to /api/admin/beverages');
+            });
+            
+            // Quick action buttons
+            document.querySelectorAll('.quick-actions .btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const action = this.textContent.toLowerCase();
+                    alert(`${action} action would be performed via API call`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

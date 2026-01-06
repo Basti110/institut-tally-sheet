@@ -1,0 +1,11 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 15d92ab147c741c5b65ba0e27760157895e6b8176ad8b413184660580f7a5a36 # shrinks to initial_amount = 0.01
+cc 843b9f7da89370eb7368dd4ccbb989d8c05d07b7afcc903f97434c5dae194b89 # shrinks to initial_amount = 0.01, receipt_count = 1
+cc 9a03af09d43be079de9ccf77471bc49d69eadef61ebd747600b84373e58a16a8 # shrinks to initial_amount = 0.01
+cc 42884b1f68332016787d98b562f4cd53948bd880e503794cf5be61dfd97eb700 # shrinks to initial_amount = 0.01, receipt_amounts = [0.01], withdrawal_descriptions = ["A  aa"]
+cc 6063a4d20cf37769bc689b80943b780c388d6f5fc1992561fafd99ff18551f1c # shrinks to initial_amount = 0.01, adjustment_amount = 0.00, description = "a0   "
